@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
-import { Req, Legend } from '../Req';
+import { Req } from '../Req';
 
 export default function ChangePassword() {
   const [f, setF] = useState({ currentPassword: '', newPassword: '', again: '' });
@@ -23,7 +23,6 @@ export default function ChangePassword() {
       <h2>Change password</h2>
       {done ? <div className="success" role="status">Password changed. You were logged out on your other devices.</div> : (
         <>
-          <Legend />
           <label><span>Current password<Req /></span><input name="currentPassword" type="password" value={f.currentPassword} onChange={set} autoComplete="current-password" required /></label>
           <label><span>New password<Req /></span><input name="newPassword" type="password" minLength={6} value={f.newPassword} onChange={set} autoComplete="new-password" required /></label>
           <label><span>Type the new password again<Req /></span><input name="again" type="password" minLength={6} value={f.again} onChange={set} autoComplete="new-password" required /></label>

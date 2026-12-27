@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import Shell from './Shell';
-import { Req, Legend } from '../Req';
+import { Req } from '../Req';
 
 export default function Auth({ signup = false }) {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
@@ -24,7 +24,6 @@ export default function Auth({ signup = false }) {
   return (
     <Shell title={signup ? 'Create your account' : 'Welcome back'} sub={signup ? 'It takes about two minutes.' : 'Log in to see your matches and messages.'}>
       <form onSubmit={submit}>
-        <Legend />
         {signup && <label><span>Full name<Req /></span><input name="name" value={form.name} onChange={set} autoComplete="name" required /></label>}
         <label><span>Email address<Req /></span><input name="email" type="email" value={form.email} onChange={set} autoComplete="email" required /></label>
         <label><span>Password<Req /></span>

@@ -31,7 +31,7 @@ const pick = (path, i) => { const v = User.schema.path(path).enumValues; return 
   await Promise.all([User.init(), Swipe.init(), Match.init()]);
 
   const password = await bcrypt.hash('123456', 10);
-  const base = { password, profileComplete: true, preferredGender: 'any' };
+  const base = { password, emailVerified: true, profileComplete: true, preferredGender: 'any' };
   const demo = await User.create({ ...base, name: 'Demo User', email: 'demo@seed.test', age: 24,
     gender: 'male', city: 'Bangalore', area: 'Koramangala', pincode: '560034', lat: 12.94, lng: 77.62, lookingFor: 'need-flat',
     occupation: 'Developer', bio: 'Looking for a chill flatmate.', budgetMin: 10000, budgetMax: 20000 });

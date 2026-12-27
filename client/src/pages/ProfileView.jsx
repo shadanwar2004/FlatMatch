@@ -12,8 +12,12 @@ export default function ProfileView() {
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [pw, setPw] = useState('');
+  const [blocks, setBlocks] = useState([]);
   const nav = useNavigate();
-  useEffect(() => { api('/profile/me').then(setU).catch((e) => setError(e.message)); }, []);
+  useEffect(() => { api('/profile/me').then(setU).catch((e) => setError(e.message)); api('/safety/blocks').then(setBlocks).catch(() => {}); }, []);
+  async function unblock(id) {
+    try { await api('/safety/block/' + id, { method: 'DELETE' }); setBlocks((b) => b.filter((x) => x._id !== id)); } catch (err) { setError(err.message); }
+  }
   if (!u) return <p className="center muted">{error || 'Loading...'}</p>;
   if (!u.profileComplete) return <Navigate to="/profile/edit" replace />;
 
@@ -53,13 +57,18 @@ export default function ProfileView() {
       <section className="box">
         <h3>{hasFlat ? 'Flat location and rent' : 'Preferred location and budget'}</h3>
         <div className="kvs">
-          <Row k="Area" v={u.area} /><Row k="City" v={u.city} /><Row k="Pincode" v={u.pincode} />
+          <Row k="Area" v={u.area} /><Row k="City" v={u.city} /><Row k="Pincode" v={u.pincode} /><Row k="Mobile (only admin sees it)" v={u.phone} />
           <Row k={hasFlat ? 'Rent per flatmate' : 'Budget'} v={`${rupee(u.budgetMin)} to ${rupee(u.budgetMax)} / month`} />
         </div>
       </section>
       <section className="box">
         <h3>Lifestyle</h3>
         <div className="kvs">{lifestyle.map((k) => <Row key={k} k={labels[k].replace(/^\S+\s/, '')} v={u[k]} />)}</div>
+      </section>
+      <section className="box">
+        <h3>Blocked people</h3>
+        {!blocks.length && <p className="muted">You have not blocked anyone.</p>}
+        {blocks.map((b) => <div key={b._id} className="settings-row"><span><b>{b.name}</b><small>{b.city}</small></span><button onClick={() => unblock(b._id)}>Unblock</button></div>)}
       </section>
       <section className="box">
         <h3>Flat preferences <span className="tag">Optional</span></h3>

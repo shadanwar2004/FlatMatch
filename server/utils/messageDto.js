@@ -1,6 +1,7 @@
 // What the browser gets for a chat message
 module.exports = (m, userId) => {
   const dto = { _id: String(m._id), type: m.type || 'text', mine: String(m.sender) === String(userId) };
+  if (dto.type === 'image') return { ...dto, image: String(m.image) };
   if (dto.type !== 'location') return { ...dto, text: m.text };
   const l = m.location || {};
   return { ...dto, location: {

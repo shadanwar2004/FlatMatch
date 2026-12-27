@@ -6,7 +6,8 @@ const Match = require('../models/Match');
 const compatibility = require('../utils/compatibility');
 const { km } = require('../utils/geo');
 const { cityRegex } = require('../utils/cities');
-const PUBLIC = '-email -password -__v';
+const { blockedWith } = require('../utils/blocks');
+const PUBLIC = '-email -password -phone -emailVerified -blocked -blockedReason -inboxSeenAt -__v';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Who can live together: someone with a flat <-> someone who needs one; two people with no flat <-> each other
 const fits = { 'have-flat': ['need-flat'], 'need-flat': ['have-flat'], 'find-together': ['find-together'] };
@@ -15,7 +16,9 @@ router.get('/', async (req, res) => {
   const me = await User.findById(req.userId);
   if (!me?.profileComplete) return res.status(400).json({ message: 'Complete your profile first' });
   const seen = await Swipe.find({ from: me._id }).distinct('to');
-  const q = { _id: { $nin: [...seen, me._id] }, profileComplete: true, hidden: { $ne: true },
+  const hide = await blockedWith(me._id);
+  const q = { _id: { $nin: [...seen, ...hide, me._id] }, profileComplete: true, hidden: { $ne: true },
+              blocked: { $ne: true }, emailVerified: { $ne: false },
               preferredGender: { $in: ['any', me.gender] },
               lookingFor: { $in: fits[me.lookingFor] || [me.lookingFor] } };
   if (me.preferredGender !== 'any') q.gender = me.preferredGender;
@@ -60,7 +63,7 @@ router.post('/swipe', async (req, res) => {
   const { to, action } = req.body;
   if (typeof to !== 'string' || !isValidObjectId(to) || to === req.userId || !['like', 'pass'].includes(action))
     return res.status(400).json({ message: 'Invalid swipe' });
-  if (!(await User.exists({ _id: to, profileComplete: true })))
+  if (!(await User.exists({ _id: to, profileComplete: true, blocked: { $ne: true } })) || (await blockedWith(req.userId)).includes(to))
     return res.status(404).json({ message: 'User not found' });
   await Swipe.updateOne({ from: req.userId, to }, { action }, { upsert: true });
   if (action === 'like' && await Swipe.exists({ from: to, to: req.userId, action: 'like' })) {

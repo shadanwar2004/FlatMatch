@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { api } from '../api';
+import Photo from '../components/Photo';
+import { ReportDialog, BlockDialog } from '../components/SafetyDialog';
+import { shrinkImage } from '../shrink';
 
 const mapSrc = (lat, lng) =>
   `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.004}%2C${lat - 0.003}%2C${lng + 0.004}%2C${lat + 0.003}&layer=mapnik&marker=${lat}%2C${lng}`;
@@ -42,6 +45,10 @@ export default function Chat() {
   const [menu, setMenu] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [, tick] = useState(0);
+  const [person, setPerson] = useState(null);
+  const [dialog, setDialog] = useState('');
+  const [sending, setSending] = useState(false);
+  const fileInput = useRef();
   const bottom = useRef();
   const socket = useRef();
   const live = useRef(null);
@@ -99,6 +106,7 @@ export default function Chat() {
     let timer;
     const load = () => api(`/matches/${id}/messages`).then(add).catch((e) => setError(e.message));
     load();
+    api('/matches').then((l) => setPerson(l.find((m) => m._id === id)?.person || null)).catch(() => {});
     const s = io({ auth: { token: localStorage.getItem('token') } });
     socket.current = s;
     s.on('connect', load); // also catches up after the internet drops
@@ -126,6 +134,17 @@ export default function Chat() {
       setText(''); setError('');
     } catch (err) { setError(err.message); }
   }
+  async function sendPhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError(''); setSending(true);
+    try {
+      const image = await shrinkImage(file);
+      add([await api(`/matches/${id}/images`, { method: 'POST', body: { image } })]);
+    } catch (err) { setError(err.message); }
+    setSending(false);
+  }
   async function unmatch() {
     if (!confirm('Unmatch and delete this chat?')) return;
     try { await api(`/matches/${id}`, { method: 'DELETE' }); nav('/matches'); }
@@ -134,11 +153,21 @@ export default function Chat() {
 
   return (
     <div className="box chat">
-      <div className="row between"><Link to="/matches">← Back</Link><button onClick={unmatch}>Unmatch</button></div>
+      <div className="row between"><Link to="/matches">← Back</Link>
+        <span className="row">
+          {person && <button onClick={() => setDialog('report')}>Report</button>}
+          {person && <button onClick={() => setDialog('block')}>Block</button>}
+          <button onClick={unmatch}>Unmatch</button>
+        </span>
+      </div>
+      {dialog === 'report' && <ReportDialog person={person} matchId={id} onClose={() => setDialog('')} onDone={() => nav('/matches')} />}
+      {dialog === 'block' && <BlockDialog person={person} onClose={() => setDialog('')} onDone={() => nav('/matches')} />}
       <div className="messages">
-        {!msgs.length && <p className="muted center">Say hi 👋 Ask about rent, move-in date, house rules. Use 📍 to share where the flat is, or where you are when you come to see it.</p>}
+        {!msgs.length && <p className="muted center">Say hi 👋 Ask about rent, move-in date, house rules. Use 📍 to share where the flat is, and 📷 to send photos of it.</p>}
         {msgs.map((m) => m.type === 'location'
           ? <Place key={m._id} m={m} onStop={stop} />
+          : m.type === 'image'
+          ? <div key={m._id} className={'msg img' + (m.mine ? ' mine' : '')}><Photo path={`/matches/${id}/images/${m.image}`} /></div>
           : <div key={m._id} className={'msg' + (m.mine ? ' mine' : '')}>{m.text}</div>)}
         <div ref={bottom} />
       </div>
@@ -152,6 +181,8 @@ export default function Chat() {
       )}
       <form className="row" onSubmit={send}>
         <button type="button" className="iconbtn" aria-label="Share location" aria-expanded={menu} onClick={() => setMenu(!menu)}>📍</button>
+        <button type="button" className="iconbtn" aria-label="Send a photo" disabled={sending} onClick={() => fileInput.current.click()}>{sending ? '…' : '📷'}</button>
+        <input ref={fileInput} type="file" accept="image/*" hidden onChange={sendPhoto} />
         <input value={text} onChange={(e) => { setText(e.target.value); socket.current?.emit('typing', id); }} placeholder="Type a message..." maxLength={2000} />
         <button className="primary">Send</button>
       </form>

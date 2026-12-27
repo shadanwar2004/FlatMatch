@@ -5,11 +5,20 @@ const Swipe = require('../models/Swipe');
 const Match = require('../models/Match');
 const Message = require('../models/Message');
 
-const names = [['Aarav','male'],['Priya','female'],['Rohan','male'],['Sneha','female'],['Kabir','male'],
-['Ananya','female'],['Vikram','male'],['Isha','female'],['Arjun','male'],['Meera','female'],['Dev','male'],['Riya','female']];
-const places = [['Bangalore','Koramangala',12.94,77.62,'560034'],['Mumbai','Powai',19.12,72.91,'400076'],['Pune','Baner',18.56,73.79,'411045'],['Delhi','Saket',28.52,77.21,'110017']];
-const situations = ['have-flat', 'need-flat', 'find-together'];
-const pick = (path, i) => { const v = User.schema.path(path).enumValues; return v[i % v.length]; };
+// 10 clearly labelled sample profiles: 2 in each of 5 cities, one with a flat and one looking for a flat
+// [name, gender, age, city, area, lat, lng, pincode, lookingFor, occupation, food, smoking, drinking, sleep, cleanliness, guests, workMode, cooking, pets, budgetMin, budgetMax]
+const demos = [
+  ['Arnab', 'male', 27, 'Kolkata', 'Salt Lake', 22.58, 88.41, '700091', 'have-flat', 'Software engineer', 'non-veg', 'never', 'occasionally', '11 PM', 'moderate', 'sometimes', 'hybrid', 'sometimes', 'no pets, fine with pets', 9000, 15000],
+  ['Moumita', 'female', 25, 'Kolkata', 'Park Street', 22.55, 88.35, '700016', 'need-flat', 'Content writer', 'eggetarian', 'never', 'never', '12 AM', 'very clean', 'rarely', 'wfh', 'daily', 'have pets', 7000, 12000],
+  ['Sai', 'male', 26, 'Hyderabad', 'Madhapur', 17.45, 78.39, '500081', 'need-flat', 'Data analyst', 'non-veg', 'occasionally', 'occasionally', '1 AM', 'moderate', 'sometimes', 'hybrid', 'sometimes', 'no pets, fine with pets', 8000, 14000],
+  ['Lakshmi', 'female', 28, 'Hyderabad', 'Gachibowli', 17.44, 78.35, '500032', 'have-flat', 'Product designer', 'veg', 'never', 'never', '11 PM', 'very clean', 'rarely', 'wfh', 'daily', 'no pets, not ok with pets', 10000, 16000],
+  ['Aarav', 'male', 24, 'Bangalore', 'Koramangala', 12.94, 77.62, '560034', 'have-flat', 'Startup founder', 'veg', 'never', 'occasionally', '1 AM', 'moderate', 'often', 'wfh', 'sometimes', 'have pets', 12000, 20000],
+  ['Divya', 'female', 26, 'Bangalore', 'HSR Layout', 12.91, 77.64, '560102', 'need-flat', 'HR executive', 'veg', 'never', 'never', '10 PM', 'very clean', 'rarely', 'office', 'daily', 'no pets, fine with pets', 9000, 15000],
+  ['Rohan', 'male', 29, 'Delhi', 'Saket', 28.52, 77.21, '110017', 'need-flat', 'Marketing manager', 'non-veg', 'occasionally', 'regularly', '12 AM', 'relaxed', 'often', 'office', 'never', 'no pets, fine with pets', 12000, 20000],
+  ['Ishita', 'female', 25, 'Delhi', 'Lajpat Nagar', 28.57, 77.24, '110024', 'have-flat', 'CA student', 'jain', 'never', 'never', '10 PM', 'very clean', 'rarely', 'student', 'daily', 'no pets, not ok with pets', 8000, 13000],
+  ['Kabir', 'male', 27, 'Mumbai', 'Powai', 19.12, 72.91, '400076', 'have-flat', 'Film editor', 'non-veg', 'regularly', 'occasionally', '2 AM or later', 'relaxed', 'sometimes', 'wfh', 'never', 'have pets', 15000, 25000],
+  ['Sneha', 'female', 24, 'Mumbai', 'Andheri West', 19.14, 72.83, '400058', 'need-flat', 'Fashion intern', 'eggetarian', 'never', 'occasionally', '1 AM', 'moderate', 'sometimes', 'office', 'sometimes', 'no pets, fine with pets', 12000, 20000],
+];
 
 async function removeDemos() {
   const ids = await User.find({ isDemo: true }).distinct('_id');
@@ -26,21 +35,16 @@ async function removeDemos() {
 module.exports = async function syncDemoProfiles() {
   const flag = process.env.DEMO_PROFILES;
   if (flag === 'true') {
-    if (await User.exists({ isDemo: true, pincode: { $exists: true } })) return;
-    await removeDemos(); // old demos from before location existed get rebuilt
+    if (await User.exists({ isDemo: true, email: 'arnab@demo.invalid' })) return;
+    await removeDemos(); // an older set of demos gets rebuilt
     // random password that is never stored or shown: nobody can log in as a demo profile
     const password = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
-    await User.insertMany(names.map(([name, gender], i) => {
-      const [city, area, lat, lng, pincode] = places[i % 4];
-      return { name, gender, city, area, pincode, lat, lng, password, isDemo: true, profileComplete: true,
-        lookingFor: situations[i % 3],
-        email: `${name.toLowerCase()}@demo.invalid`, age: 21 + (i % 9), occupation: 'Demo profile',
-        bio: 'This is a sample profile to show how FlatMatch works. Not a real person.',
-        budgetMin: 7000 + (i % 5) * 2000, budgetMax: 16000 + (i % 5) * 3000,
-        smoking: pick('smoking', i), drinking: pick('drinking', i + 1), food: pick('food', i),
-        sleep: pick('sleep', i + 2), cleanliness: pick('cleanliness', i), guests: pick('guests', i + 1),
-        workMode: pick('workMode', i), cooking: pick('cooking', i + 2), pets: pick('pets', i) };
-    }));
+    await User.insertMany(demos.map(([name, gender, age, city, area, lat, lng, pincode, lookingFor, occupation, food, smoking, drinking,
+      sleep, cleanliness, guests, workMode, cooking, pets, budgetMin, budgetMax]) => ({
+      name, gender, age, city, area, lat, lng, pincode, lookingFor, occupation, food, smoking, drinking, sleep, cleanliness, guests,
+      workMode, cooking, pets, budgetMin, budgetMax, password, isDemo: true, emailVerified: true, profileComplete: true,
+      email: `${name.toLowerCase()}@demo.invalid`,
+      bio: 'This is a sample profile to show how FlatMatch works. Not a real person.' })));
     console.log('Demo profiles created');
   } else if (flag === 'false') {
     if (await removeDemos()) console.log('Demo profiles removed');

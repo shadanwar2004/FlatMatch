@@ -6,6 +6,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const auth = require('./middleware/auth');
+const { verified } = auth;
 
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
   console.error('Missing MONGO_URI or JWT_SECRET. Copy .env.example to .env first.');
@@ -15,11 +16,13 @@ if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
 const app = express();
 app.set('trust proxy', 1); // behind Render's proxy
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1.2mb' })); // chat photos arrive as ~300 KB of base64
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true, message: { message: 'Too many attempts, try again in 15 minutes' } }), require('./routes/auth'));
 app.use('/api/profile', auth, require('./routes/profile'));
-app.use('/api/discover', auth, require('./routes/discover'));
-app.use('/api/matches', auth, require('./routes/matches'));
+app.use('/api/safety', auth, require('./routes/safety'));
+app.use('/api/admin', require('./routes/admin'));
+app.use('/api/discover', auth, verified, require('./routes/discover'));
+app.use('/api/matches', auth, verified, require('./routes/matches'));
 app.use('/api/places', auth, rateLimit({ windowMs: 60 * 1000, limit: 40, message: { message: 'Too many searches, wait a minute' } }), require('./routes/places'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
@@ -42,7 +45,10 @@ mongoose.connect(process.env.MONGO_URI).then(async () => {
   for (const [from, to] of [['early bird', '10 PM'], ['flexible', '11 PM'], ['night owl', '1 AM']])
     await User.updateMany({ sleep: from }, { $set: { sleep: to } });
   await User.updateMany({ lookingFor: { $exists: false } }, { $set: { lookingFor: 'need-flat' } });
+  // people who signed up before email confirmation existed stay confirmed
+  await User.updateMany({ emailVerified: { $exists: false } }, { $set: { emailVerified: true } });
   await require('./utils/demoProfiles')();
+  await require('./utils/ensureAdmin')();
   const port = process.env.PORT || 5050;
   const server = require('http').createServer(app);
   require('./socket').init(server);

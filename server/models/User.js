@@ -9,6 +9,13 @@ const userSchema = new Schema({
   tokenVersion: { type: Number, default: 0, select: false }, // bumped on password reset, logs out old sessions
   resetTokenHash: { type: String, select: false },
   resetTokenExpires: { type: Date, select: false },
+  phone: { type: String, default: '', match: [/^([6-9]\d{9})?$/, 'Enter a 10-digit mobile number'] }, // only the admin can see it
+  emailVerified: { type: Boolean, default: false },
+  verifyTokenHash: { type: String, select: false },
+  verifyTokenExpires: { type: Date, select: false },
+  blocked: { type: Boolean, default: false },       // blocked by the admin: cannot log in or be seen
+  blockedReason: { type: String, default: '', maxlength: 300 },
+  inboxSeenAt: { type: Date },
   profileComplete: { type: Boolean, default: false },
   age: { type: Number, min: 18, max: 100 },
   gender: opt(['male', 'female', 'other']),
@@ -18,8 +25,6 @@ const userSchema = new Schema({
   photo: { type: String, default: '' },
   city: { type: String, default: '', trim: true },
   area: { type: String, default: '', trim: true },
-  lat: { type: Number, min: -90, max: 90, default: null }, // rounded to ~1 km, never shown to other users
-  lng: { type: Number, min: -180, max: 180, default: null },
   lat: { type: Number, min: -90, max: 90 },  // rounded to ~1 km, never shown to other people
   lng: { type: Number, min: -180, max: 180 },
   pincode: { type: String, trim: true, match: [/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode'] },

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { ReportDialog, BlockDialog } from '../components/SafetyDialog';
 import { options, labels, situationShort, flatTypeLabel, furnishingLabel } from '../options';
 
 const filterKeys = ['food', 'smoking', 'drinking', 'sleep', 'cleanliness', 'pets'];
@@ -18,6 +19,7 @@ export default function Discover() {
   // Step 1 is always your own city. Other cities only after you say yes.
   const [scope, setScope] = useState('local');
   const [declined, setDeclined] = useState(false);
+  const [safety, setSafety] = useState('');
   const start = useRef(null);
   const busy = useRef(false);
   const nav = useNavigate();
@@ -179,6 +181,12 @@ export default function Discover() {
             <button className="no" onClick={() => swipe('pass')} aria-label="Pass">✕</button>
             <button className="yes" onClick={() => swipe('like')} aria-label="Like">♥</button>
           </div>
+          <p className="center safety-links">
+            <button className="linkbtn" onClick={() => setSafety('report')}>Report {top.name}</button>
+            <button className="linkbtn" onClick={() => setSafety('block')}>Block {top.name}</button>
+          </p>
+          {safety === 'report' && <ReportDialog person={top} onClose={() => setSafety('')} onDone={() => { setSafety(''); setDeck((d) => d?.filter((u) => u._id !== top._id)); }} />}
+          {safety === 'block' && <BlockDialog person={top} onClose={() => setSafety('')} onDone={() => { setSafety(''); setDeck((d) => d?.filter((u) => u._id !== top._id)); }} />}
         </>
       )}
       {match && (

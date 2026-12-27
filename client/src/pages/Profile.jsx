@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { options, labels, situations, flatTypes, furnishings } from '../options';
-import { Req, Legend } from '../Req';
+import { Req } from '../Req';
 import PlacePicker from './PlacePicker';
 
 export default function Profile() {
@@ -55,7 +55,6 @@ export default function Profile() {
     <form className="box wide" onSubmit={save}>
       {editing && <Link to="/profile">← Back to profile</Link>}
       <h2>{editing ? 'Edit your profile' : 'Tell us how you live'}</h2>
-      <Legend />
       <h3>Your flat situation<Req /></h3>
       <div className="choices" role="radiogroup" aria-label="Your flat situation">
         {situations.map(([value, title, sub]) => (
@@ -72,7 +71,9 @@ export default function Profile() {
         {input('age', 'Age', { type: 'number', min: 18, max: 100, required: true })}
         {input('occupation', 'Occupation')}
         {input('photo', 'Photo URL', { placeholder: 'https://...' })}
+        {input('phone', 'Mobile number', { type: 'tel', inputMode: 'numeric', placeholder: '10 digits, optional', pattern: '[+0-9 ]*', title: 'A 10-digit Indian mobile number' })}
       </div>
+      <p className="muted small">Your mobile number is optional. Other users never see it, only the FlatMatch team can, to keep everyone safe.</p>
       <label>About you<textarea name="bio" value={form.bio} onChange={set} maxLength={500} rows={3} /></label>
       <h3>{hasFlat ? 'Where is your flat?' : 'Where do you want to live?'}<Req /></h3>
       <PlacePicker onPick={picked} />

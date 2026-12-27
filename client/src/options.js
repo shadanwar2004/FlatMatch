@@ -26,3 +26,12 @@ export const flatTypes = [['1bhk', '1 BHK'], ['2bhk', '2 BHK'], ['3bhk', '3 BHK'
 export const furnishings = [['fully', 'Fully Furnished'], ['semi', 'Semi-Furnished'], ['unfurnished', 'Unfurnished'], ['no-preference', 'No preference']];
 export const flatTypeLabel = Object.fromEntries(flatTypes);
 export const furnishingLabel = Object.fromEntries(furnishings);
+
+export const reportCategories = [
+  ['sexual_harassment', 'Sexual harassment'],
+  ['nude_images', 'Sent nude or sexual images'],
+  ['abusive_language', 'Abusive or offensive language'],
+  ['spam', 'Unnecessary or repeated messages'],
+  ['fake_profile', 'Fake profile or scam'],
+  ['other', 'Something else'],
+];
