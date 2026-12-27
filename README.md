@@ -81,26 +81,6 @@ On your computer the admin login is `admin@flatmatch.com` with password `Admin@1
 | `APP_URL` | The site address, used in email links, for example `https://flatmatch.onrender.com` |
 | `DEMO_PROFILES` | `true` adds 10 labelled sample profiles (2 each in Kolkata, Hyderabad, Bangalore, Delhi, Mumbai). `false` removes them |
 
-## Put it online (free)
-
-1. Push the code to a private GitHub repository. `.env` is ignored by Git and must never be uploaded.
-2. On Render create a **Web Service** from the repository.
-   - Build command: `npm run build`
-   - Start command: `npm start`
-3. Add the settings above in **Environment**, with `NODE_ENV=production`.
-4. In MongoDB Atlas, under **Network Access**, allow access from anywhere (`0.0.0.0/0`), because Render's address changes.
-5. Open the site, sign up once to check the email arrives, then log in at `/admin`.
-
-The free Render plan sleeps after a while without visitors, so the first visit can take about a minute.
-
-## Before real users arrive
-
-- Use a fresh `JWT_SECRET`, a strong database password and a strong `ADMIN_PASSWORD`.
-- Never run `npm run seed` on the live database. It creates test accounts with a known password.
-- Remove old test accounts with `npm run remove-seed` (run in `server`, it only touches `@seed.test` emails).
-- Mail from a Gmail sender can land in spam. For reliable delivery use an address on your own domain and verify the domain in Brevo.
-- Chat photos are stored in the database, so keep an eye on the Atlas free storage (512 MB).
-
 ## Project layout
 
 ```
