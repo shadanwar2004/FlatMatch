@@ -15,7 +15,10 @@ if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
 
 const app = express();
 app.set('trust proxy', 1); // behind Render's proxy
-app.use(cors());
+// CLIENT_URL = the website address(es) allowed to call this server when the front end is hosted separately
+const allowed = (process.env.CLIENT_URL || '').split(',').map((u) => u.trim().replace(/\/+$/, '')).filter(Boolean);
+app.use(cors(allowed.length ? { origin: allowed } : undefined));
+app.get('/api/health', (req, res) => res.json({ ok: true })); // for the keep-awake pinger
 app.use(express.json({ limit: '1.2mb' })); // chat photos arrive as ~300 KB of base64
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true, message: { message: 'Too many attempts, try again in 15 minutes' } }), require('./routes/auth'));
 app.use('/api/profile', auth, require('./routes/profile'));

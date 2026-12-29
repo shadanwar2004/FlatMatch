@@ -1,6 +1,9 @@
+// Empty = same website as the app (one-service hosting). Set VITE_API_URL when the server is hosted separately.
+export const API = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
 async function call(path, options, tokenKey, onExpired) {
   const token = localStorage.getItem(tokenKey);
-  const res = await fetch('/api' + path, {
+  const res = await fetch(API + '/api' + path, {
     ...options,
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
     body: options.body && JSON.stringify(options.body),
@@ -24,7 +27,7 @@ export const adminApi = (path, options = {}) => call('/admin' + path, options, '
 
 // Photos are protected, so they are fetched with the login token and shown from memory
 export async function fetchPhoto(path, tokenKey = 'token') {
-  const res = await fetch('/api' + path, { headers: { Authorization: 'Bearer ' + localStorage.getItem(tokenKey) } });
+  const res = await fetch(API + '/api' + path, { headers: { Authorization: 'Bearer ' + localStorage.getItem(tokenKey) } });
   if (!res.ok) throw new Error('Photo not available');
   return URL.createObjectURL(await res.blob());
 }

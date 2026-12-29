@@ -8,7 +8,8 @@ const Message = require('./models/Message');
 let io;
 
 exports.init = (server) => {
-  io = new Server(server);
+  const allowed = (process.env.CLIENT_URL || '').split(',').map((u) => u.trim().replace(/\/+$/, '')).filter(Boolean);
+  io = new Server(server, allowed.length ? { cors: { origin: allowed } } : undefined);
   io.use(async (socket, next) => {
     socket.userId = await verifyToken(socket.handshake.auth.token);
     next(socket.userId ? undefined : new Error('unauthorized'));

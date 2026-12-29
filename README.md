@@ -66,6 +66,7 @@ npm run dev                 # app on http://localhost:5173
 
 Without a Brevo key, emails (confirmation and reset) are printed in the server terminal, link included.
 
+On your computer the admin login is `admin@flatmatch.com` with password `Admin@12345`, at http://localhost:5173/admin.
 
 ## Settings (server/.env, or the Environment tab on Render)
 

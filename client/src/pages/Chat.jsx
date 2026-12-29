@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { io } from 'socket.io-client';
-import { api } from '../api';
+import { api, API } from '../api';
 import Photo from '../components/Photo';
 import { ReportDialog, BlockDialog } from '../components/SafetyDialog';
 import { shrinkImage } from '../shrink';
@@ -107,7 +107,7 @@ export default function Chat() {
     const load = () => api(`/matches/${id}/messages`).then(add).catch((e) => setError(e.message));
     load();
     api('/matches').then((l) => setPerson(l.find((m) => m._id === id)?.person || null)).catch(() => {});
-    const s = io({ auth: { token: localStorage.getItem('token') } });
+    const s = io(API || undefined, { auth: { token: localStorage.getItem('token') } });
     socket.current = s;
     s.on('connect', load); // also catches up after the internet drops
     s.on('message', (m) => {
