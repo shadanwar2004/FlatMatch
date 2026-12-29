@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from '../Logo';
+import Footer from '../Footer';
 
 const Door = ({ cls, initial, name, where }) => (
   <div className={'door ' + cls}>
@@ -37,7 +38,7 @@ export default function Landing() {
         <h2>How it works</h2>
         <ol>{steps.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
       </section>
-      <footer>FlatMatch is for finding flatmates. It is not a dating app.</footer>
+      <Footer note="FlatMatch is for finding flatmates. It is not a dating app." />
     </div>
   );
 }

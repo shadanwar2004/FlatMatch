@@ -164,7 +164,7 @@ export default function Discover() {
             </div>
             <div className="info">
               <h2>{top.name}, {top.age}</h2>
-              <p className="muted">{top.occupation} · 📍 {[top.area, top.city].filter(Boolean).join(', ')}</p>
+              <p className="muted">{top.occupation}{top.occupation ? ' · ' : ''}📍 {[top.area, top.city].filter(Boolean).join(', ')}</p>
               <p className="situation">{situationShort[top.lookingFor]}{top.distanceKm != null && <> · {top.distanceKm < 1 ? 'Less than 1 km' : top.distanceKm + ' km'} away</>}</p>
               <p className="rent">₹{top.budgetMin.toLocaleString('en-IN')} to ₹{top.budgetMax.toLocaleString('en-IN')} / month</p>
               <p>{top.bio}</p>

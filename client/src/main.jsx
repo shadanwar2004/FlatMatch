@@ -5,6 +5,7 @@ import { api } from './api';
 import VerifyEmail from './pages/VerifyEmail';
 import Inbox from './pages/Inbox';
 import Admin from './pages/Admin';
+import Footer from './Footer';
 import Landing from './pages/Landing';
 import Auth from './pages/Auth';
 import Forgot from './pages/Forgot';
@@ -80,6 +81,7 @@ function Layout() {
         {me && me.emailVerified === false && !gated && <VerifyBar email={me.email} onChecked={refresh} width={pathname === '/profile/edit' ? 760 : pathname === '/profile' ? 640 : pathname === '/inbox' ? 580 : 420} />}
         {gated ? <VerifyGate me={me} onChecked={refresh} /> : <Outlet context={{ refresh }} />}
       </main>
+      <Footer />
     </>
   );
 }
